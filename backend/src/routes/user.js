@@ -182,23 +182,23 @@ router.post("/load-plugin", (req, res) => {
 	}
 });
 
-router.post("/data/deserialize-unsafe", (req, res) => {
-	try {
-		const { serializedData } = req.body;
+router.post("/data/deserialize-safe", (req, res) => {
+    try {
+        const { serializedData } = req.body;
 
-		if (!serializedData) {
-			return res.status(400).json({ message: "Data required" });
-		}
+        if (!serializedData) {
+            return res.status(400).json({ message: "Data required" });
+        }
 
-		const deserializedObject = eval(`(${serializedData})`);
+        const deserializedObject = JSON.parse(serializedData);
 
-		return res.json({ 
-			success: true, 
-			data: deserializedObject 
-		});
-	} catch (error) {
-		return res.status(500).json({ message: "Deserialization failed" });
-	}
+        return res.json({ 
+            success: true, 
+            data: deserializedObject 
+        });
+    } catch (error) {
+        return res.status(400).json({ message: "Invalid JSON format" });
+    }
 });
 
 router.post("/advanced-search", async (req, res) => {

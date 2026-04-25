@@ -1,6 +1,7 @@
 import express from "express";
 import { readFileSync, writeFileSync, existsSync, readdirSync, statSync, unlinkSync, renameSync } from "fs";
 import { join } from "path";
+import Handlebars from 'handlebars';
 
 const router = express.Router({ mergeParams: true });
 
@@ -194,29 +195,31 @@ router.get("/config/load", (req, res) => {
 });
 
 router.post("/generate-custom-report", (req, res) => {
-	try {
-		const { templateString, data } = req.body;
+    try {
+        const { templateString, data } = req.body;
 
-		if (!templateString) {
-			return res.status(400).json({ message: "Template string required" });
-		}
+        if (!templateString) {
+            return res.status(400).json({ message: "Template string required" });
+        }
 
-		const reportData = data || {
-			username: "Unknown",
-			date: new Date().toLocaleDateString(),
-			totalUsers: 100
-		};
+        const reportData = data || {
+            username: "Unknown",
+            date: new Date().toLocaleDateString(),
+            totalUsers: 100
+        };
 
-		const report = eval(`\`${templateString}\``);
+        // Use Handlebars for safe templating
+        const template = Handlebars.compile(templateString);
+        const report = template(reportData);
 
-		return res.json({ 
-			success: true, 
-			report,
-			generatedAt: new Date()
-		});
-	} catch (error) {
-		return res.status(500).json({ message: "Report generation failed" });
-	}
+        return res.json({ 
+            success: true, 
+            report,
+            generatedAt: new Date()
+        });
+    } catch (error) {
+        return res.status(500).json({ message: "Report generation failed" });
+    }
 });
 
 export default router;
